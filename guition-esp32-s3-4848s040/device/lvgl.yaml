@@ -157,36 +157,6 @@ lvgl:
                   id: controls_page
                   animation: MOVE_LEFT
 
-        # Settings sits above the full-page ambient navigation target.
-        - button:
-            id: quick_settings_button
-            x: 412
-            y: 16
-            width: 48
-            height: 48
-            radius: 24
-            pad_all: 0
-            bg_color: 0x111318
-            bg_opa: 78%
-            border_width: 0
-            shadow_width: 0
-            scrollable: false
-            scrollbar_mode: "off"
-            event_bubble: false
-            gesture_bubble: false
-            on_click:
-              - script.execute: sync_quick_settings_ui
-              - lvgl.page.show:
-                  id: quick_settings_page
-                  animation: MOVE_LEFT
-            widgets:
-              - label:
-                  align: CENTER
-                  text: "\U000F0493"
-                  text_font: icon_font
-                  text_color: 0xFFFFFF
-                  clickable: false
-
         # Full-screen media layers stay above ambient navigation.
         - obj:
             pad_all: 0
@@ -1699,6 +1669,40 @@ lvgl:
                   text: "Unavailable"
                   text_font: roboto16_font
                   text_color: 0x7B8794
+
+        # Quick Settings shortcut; the heating overlay below covers it when open.
+        - button:
+            id: quick_settings_button
+            align: BOTTOM_LEFT
+            x: 16
+            y: -16
+            width: 48
+            height: 48
+            radius: 24
+            pad_all: 0
+            bg_color: 0x252A31
+            border_width: 0
+            shadow_width: 0
+            scrollable: false
+            scrollbar_mode: "off"
+            event_bubble: false
+            gesture_bubble: false
+            on_click:
+              - if:
+                  condition:
+                    lambda: 'return (uint32_t) (millis() - id(bathroom_controls_last_swipe)) >= 350;'
+                  then:
+                    - script.execute: sync_quick_settings_ui
+                    - lvgl.page.show:
+                        id: quick_settings_page
+                        animation: MOVE_LEFT
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\U000F0493"
+                  text_font: icon_font
+                  text_color: 0xFFFFFF
+                  clickable: false
 
         - obj:
             align: BOTTOM_MID
