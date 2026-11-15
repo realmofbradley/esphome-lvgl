@@ -46,6 +46,7 @@ font:
       "\U000F0E02",  # mdi-music-note
       "\U000F057E",  # mdi-volume-high
       "\U000F0156",  # mdi-close
+      "\U000F0493",  # mdi-cog
     ]
 
 # Map icons to names
@@ -71,3 +72,4 @@ substitutions:
   lan:            "\U000F0317"
   power:          "\U000F0425"
   thermometer:    "\U000F050F"
+  settings:       "\U000F0493"
