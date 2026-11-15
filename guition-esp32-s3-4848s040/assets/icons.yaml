@@ -46,13 +46,6 @@ font:
       "\U000F0E02",  # mdi-music-note
       "\U000F057E",  # mdi-volume-high
       "\U000F0156",  # mdi-close
-      "\U000F0402",  # mdi-pill
-      "\U000F0026",  # mdi-alert
-      "\U000F081C",  # mdi-door-open
-      "\U000F072A",  # mdi-washing-machine
-      "\U000F0593",  # mdi-weather-lightning
-      "\U000F13AB",  # mdi-timer
-      "\U000F009A",  # mdi-bell
       "\U000F0493",  # mdi-cog
     ]
 
