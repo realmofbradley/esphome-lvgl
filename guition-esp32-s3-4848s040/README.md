@@ -31,8 +31,26 @@ Customize for your setup by editing the YAML files under `device/`, `addon/`, an
 
 ## Required settings
 
-Set these in the `substitutions:` block of `esphome.yaml`. The build stops
-with an error if any is missing.
+Set these in one top-level `substitutions:` block in your device YAML. These are
+the actual substitution IDs used by this project:
+
+```yaml
+substitutions:
+  name: "bathroom-mini-display"
+  friendly_name: "Mini Bathroom Display"
+  room: "Bathroom"
+  ha_base_url: "http://192.168.1.100:8123"
+  weather_entity: "weather.forecast_home"
+  bathroom_temperature_entity: "sensor.YOUR_TEMPERATURE_SENSOR"
+  bathroom_humidity_entity: "sensor.YOUR_HUMIDITY_SENSOR"
+  bathroom_light_entity: "light.YOUR_BATHROOM_LIGHT"
+  bathroom_fan_entity: "fan.YOUR_BATHROOM_FAN"
+  bathroom_heat_entity: "climate.YOUR_HEATER"
+  media_player_target: "media_player.YOUR_BATHROOM_SPEAKER"
+```
+
+Replace every `YOUR_...` value with the full entity ID from Home Assistant.
+The build stops with an error if a required value is missing.
 
 - `ha_base_url`: your Home Assistant address, for example
   `http://192.168.1.100:8123` (no trailing slash). The display downloads
@@ -124,3 +142,30 @@ Multi-speaker controls use the same `sensor.speaker_group` data contract as
 `jtenniswood/esphome-media-player`: its `data` attribute contains
 `ids|names|volumes|manufacturers`. If that helper sensor is absent, the panel
 falls back to main-player volume control.
+
+
+## Runtime Home Assistant configuration
+
+The device exposes configuration entities in Home Assistant for all four Music
+Assistant preset names, icons, and URIs, plus the **Return to Ambient**, **Dim
+Screen**, and **Screen Off** timeout selects. It also exposes the stateless
+**Daily Briefing** event described above. The on-device Quick Settings page adds
+the normal screen brightness control; that brightness value is stored locally.
+All of these are runtime controls and do not require editing substitutions or
+rebuilding firmware.
+
+## Known-good display stability configuration
+
+Keep the following settings together; they are the tested configuration for
+this 480x480 panel:
+
+- display platform: project-local `st7701s` override
+- pixel clock: `pclk_frequency: 10MHz`
+- ESP-IDF: `advanced.execute_from_psram: true`
+- RGB framebuffers: one (`num_fbs = 1`)
+- RGB bounce buffer: `width * 20` pixels
+
+The larger bounce buffer is intentional. It eliminated visible corruption during
+full-screen redraws, including weather-background and album-artwork changes.
+Do not replace the ST7701S override with the earlier MIPI RGB, double-framebuffer,
+or 12% LVGL-buffer experiments.

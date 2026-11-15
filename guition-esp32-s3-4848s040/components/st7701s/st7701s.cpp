@@ -12,6 +12,7 @@ void ST7701S::setup() {
 
   esp_lcd_rgb_panel_config_t config{};
   config.flags.fb_in_psram = 1;
+  // Intentional stability settings for full-screen redraws/artwork changes.
   config.bounce_buffer_size_px = this->width_ * 20;
   config.num_fbs = 1;
   config.timings.h_res = this->width_;

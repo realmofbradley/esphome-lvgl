@@ -191,13 +191,16 @@ touchscreen:
 # - pclk_pin: Pixel Clock (GPIO21) - timing for each pixel
 #
 # TIMING:
-# - pclk_frequency: 12MHz pixel clock (how fast pixels are drawn)
+# - pclk_frequency: 10MHz pixel clock (tested stable value)
 # - hsync/vsync pulse_width, front/back_porch: Timing margins required
 #   by the display. These values are specific to this hardware.
 #
-# PERFORMANCE:
+# PERFORMANCE / STABILITY:
 # - update_interval: never - LVGL manages screen updates, not ESPHome
 # - auto_clear_enabled: False - don't auto-clear (LVGL handles this)
+# - ESP-IDF executes from PSRAM, and the project-local ST7701S override uses
+#   one framebuffer plus a width * 20 bounce buffer. The larger bounce buffer
+#   intentionally prevents corruption during full-screen redraws/artwork changes.
 #
 # INIT SEQUENCE:
 # - Special commands sent to the display on startup

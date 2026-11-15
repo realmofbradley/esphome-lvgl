@@ -175,33 +175,48 @@ script:
           lv_obj_set_style_text_color(id(bathroom_heat_tile_status),
               lv_color_hex(heat_available ? 0xAAB4C0 : 0x7B8794), 0);
 
-          char current[16] = "--.-°";
+          char current[20] = "--.- °C";
           float room = id(bathroom_heat_current_value);
           if (!std::isfinite(room) && id(bathroom_temperature_sensor).has_state()) {
             room = id(bathroom_temperature_sensor).state;
           }
-          if (std::isfinite(room)) snprintf(current, sizeof(current), "%.1f°", room);
+          if (std::isfinite(room)) snprintf(current, sizeof(current), "%.1f °C", room);
           lv_label_set_text(id(bathroom_heat_current_label), current);
 
-          char target[16] = "--.-°";
-          if (std::isfinite(id(bathroom_heat_target_value))) {
-            snprintf(target, sizeof(target), "%.1f°", id(bathroom_heat_target_value));
+          const float target_value = id(bathroom_heat_target_value);
+          char target[20] = "--.-°C";
+          if (std::isfinite(target_value)) {
+            snprintf(target, sizeof(target), "%.1f°C", target_value);
           }
           lv_label_set_text(id(bathroom_heat_target_label), target);
 
           std::string action = id(bathroom_heat_action).has_state()
               ? id(bathroom_heat_action).state : "";
-          if (!action.empty() && action != "unknown" && action != "unavailable") {
-            action[0] = std::toupper((unsigned char) action[0]);
-          } else {
-            action.clear();
-          }
-          std::string mode_label = heat_available ? "Mode: " + heat_title : "Heater unavailable";
-          if (!action.empty() && action != heat_title) mode_label += "  ·  " + action;
-          lv_label_set_text(id(bathroom_heat_mode_label), mode_label.c_str());
+          const bool actively_heating = heat_available && action == "heating";
+          const char *status = !heat_available ? "Unavailable"
+              : heat == "off" ? "Off"
+              : actively_heating ? "Heating"
+              : "Idle";
+          lv_label_set_text(id(bathroom_heat_mode_label), status);
+          lv_obj_set_style_text_color(id(bathroom_heat_mode_label),
+              lv_color_hex(actively_heating ? 0xFB923C :
+                           heat_available ? 0xFFFFFF : 0x7B8794), 0);
+
+          float visual_target = std::isfinite(target_value) ? target_value : 10.0f;
+          if (visual_target < 10.0f) visual_target = 10.0f;
+          if (visual_target > 30.0f) visual_target = 30.0f;
+          lv_arc_set_value(id(bathroom_heat_arc),
+                           static_cast<int32_t>(lroundf(visual_target * 10.0f)));
+          lv_obj_set_style_arc_color(id(bathroom_heat_arc),
+              lv_color_hex(heat_available ? 0xFB923C : 0x4B5563),
+              LV_PART_INDICATOR);
+          lv_obj_set_style_bg_opa(id(bathroom_heat_arc),
+              heat_available && std::isfinite(target_value)
+                  ? LV_OPA_COVER : LV_OPA_TRANSP,
+              LV_PART_KNOB);
 
           const bool can_adjust = heat_available &&
-              (std::isfinite(id(bathroom_heat_target_value)) || std::isfinite(room));
+              (std::isfinite(target_value) || std::isfinite(room));
           if (can_adjust) {
             lv_obj_clear_state(id(bathroom_heat_down_button), LV_STATE_DISABLED);
             lv_obj_clear_state(id(bathroom_heat_up_button), LV_STATE_DISABLED);

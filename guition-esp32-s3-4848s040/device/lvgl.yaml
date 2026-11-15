@@ -1734,7 +1734,7 @@ lvgl:
             border_width: 0
 
         # ------------------------------------------------------
-        # Dedicated 480x480 heating controller overlay
+        # Dedicated 480x480 thermostat overlay
         # ------------------------------------------------------
         - obj:
             id: bathroom_heat_screen
@@ -1745,7 +1745,7 @@ lvgl:
             pad_all: 0
             radius: 0
             border_width: 0
-            bg_color: 0x101318
+            bg_color: 0x090B0E
             hidden: true
             clickable: true
             event_bubble: false
@@ -1753,21 +1753,15 @@ lvgl:
             scrollable: false
             scrollbar_mode: "off"
             widgets:
-              - label:
-                  x: 28
-                  y: 24
-                  text: "Heating"
-                  text_font: roboto36_font
-                  text_color: 0xFFFFFF
-
               - button:
                   id: bathroom_heat_close_button
-                  x: 404
-                  y: 20
-                  width: 52
-                  height: 52
-                  radius: 20
-                  bg_color: 0x252A31
+                  x: 420
+                  y: 18
+                  width: 42
+                  height: 42
+                  radius: 21
+                  pad_all: 0
+                  bg_color: 0x171A1F
                   border_width: 0
                   shadow_width: 0
                   scrollable: false
@@ -1779,81 +1773,92 @@ lvgl:
                         align: CENTER
                         text: "\U000F0156"
                         text_font: icon_font
-                        text_color: 0xFFFFFF
+                        text_color: 0xAAB4C0
+                        clickable: false
+
+              - label:
+                  x: 90
+                  y: 18
+                  width: 300
+                  text: "Current temperature"
+                  text_align: CENTER
+                  text_font: roboto16_font
+                  text_color: 0x8E99A6
+
+              - label:
+                  id: bathroom_heat_current_label
+                  x: 90
+                  y: 44
+                  width: 300
+                  text: "--.- °C"
+                  text_align: CENTER
+                  text_font: roboto36_font
+                  text_color: 0xFFFFFF
+
+              - arc:
+                  id: bathroom_heat_arc
+                  x: 70
+                  y: 88
+                  width: 340
+                  height: 340
+                  min_value: 100
+                  max_value: 300
+                  value: 100
+                  start_angle: 135
+                  end_angle: 45
+                  adjustable: false
+                  arc_color: 0x242931
+                  arc_width: 22
+                  indicator:
+                    arc_color: 0xFB923C
+                    arc_width: 22
+                  knob:
+                    bg_color: 0xFFD0A8
+                    pad_all: 6
 
               - label:
                   id: bathroom_heat_mode_label
-                  x: 28
-                  y: 82
-                  width: 424
-                  height: 28
-                  text: "Heater unavailable"
+                  x: 120
+                  y: 186
+                  width: 240
+                  text: "Unavailable"
                   text_align: CENTER
-                  text_font: roboto18_font
-                  text_color: 0xAAB4C0
+                  text_font: roboto20_font
+                  text_color: 0x7B8794
+                  clickable: false
 
-              - obj:
-                  x: 28
-                  y: 124
-                  width: 202
-                  height: 104
-                  radius: 22
-                  bg_color: 0x1D232B
-                  border_width: 1
-                  border_color: 0x323B46
-                  scrollable: false
-                  scrollbar_mode: "off"
-                  widgets:
-                    - label:
-                        align: TOP_MID
-                        y: 14
-                        text: "Room"
-                        text_font: roboto16_font
-                        text_color: 0x8E99A6
-                    - label:
-                        id: bathroom_heat_current_label
-                        align: BOTTOM_MID
-                        y: -14
-                        text: "--.-°"
-                        text_font: roboto36_font
-                        text_color: 0xFFFFFF
+              - label:
+                  id: bathroom_heat_target_label
+                  x: 90
+                  y: 220
+                  width: 300
+                  text: "--.-°C"
+                  text_align: CENTER
+                  text_font: roboto48_font
+                  text_color: 0xFFFFFF
+                  clickable: false
 
-              - obj:
-                  x: 250
-                  y: 124
-                  width: 202
-                  height: 104
-                  radius: 22
-                  bg_color: 0x1D232B
-                  border_width: 1
-                  border_color: 0x323B46
-                  scrollable: false
-                  scrollbar_mode: "off"
-                  widgets:
-                    - label:
-                        align: TOP_MID
-                        y: 14
-                        text: "Target"
-                        text_font: roboto16_font
-                        text_color: 0x8E99A6
-                    - label:
-                        id: bathroom_heat_target_label
-                        align: BOTTOM_MID
-                        y: -14
-                        text: "--.-°"
-                        text_font: roboto36_font
-                        text_color: 0xFFFFFF
+              - label:
+                  x: 140
+                  y: 278
+                  width: 200
+                  text: "SET TEMPERATURE"
+                  text_align: CENTER
+                  text_font: roboto16_font
+                  text_color: 0x707A86
+                  clickable: false
 
               - button:
                   id: bathroom_heat_down_button
-                  x: 28
-                  y: 258
-                  width: 128
-                  height: 96
-                  radius: 28
-                  bg_color: 0x252A31
+                  x: 52
+                  y: 380
+                  width: 82
+                  height: 82
+                  radius: 41
+                  pad_all: 0
+                  bg_color: 0x20242A
                   border_width: 1
-                  border_color: 0x3A444F
+                  border_color: 0x343B44
                   shadow_width: 0
                   scrollable: false
                   scrollbar_mode: "off"
@@ -1867,27 +1872,18 @@ lvgl:
                         text: "−"
                         text_font: roboto48_font
                         text_color: 0xFFFFFF
-
-              - label:
-                  x: 170
-                  y: 290
-                  width: 140
-                  height: 32
-                  text: "Set temp"
-                  text_align: CENTER
-                  text_font: roboto20_font
-                  text_color: 0xAAB4C0
+                        clickable: false
 
               - button:
                   id: bathroom_heat_up_button
-                  x: 324
-                  y: 258
-                  width: 128
-                  height: 96
-                  radius: 28
-                  bg_color: 0x3A291F
-                  border_width: 1
-                  border_color: 0x70452A
+                  x: 346
+                  y: 380
+                  width: 82
+                  height: 82
+                  radius: 41
+                  pad_all: 0
+                  bg_color: 0xFB923C
+                  border_width: 0
                   shadow_width: 0
                   scrollable: false
                   scrollbar_mode: "off"
@@ -1900,18 +1896,19 @@ lvgl:
                         align: CENTER
                         text: "+"
                         text_font: roboto48_font
-                        text_color: 0xFB923C
+                        text_color: 0x090B0E
+                        clickable: false
 
               - button:
                   id: bathroom_heat_back_button
-                  x: 28
-                  y: 386
-                  width: 424
-                  height: 64
-                  radius: 22
-                  bg_color: 0x252A31
-                  border_width: 1
-                  border_color: 0x3A444F
+                  x: 182
+                  y: 424
+                  width: 116
+                  height: 38
+                  radius: 19
+                  pad_all: 0
+                  bg_color: 0x171A1F
+                  border_width: 0
                   shadow_width: 0
                   scrollable: false
                   scrollbar_mode: "off"
@@ -1920,9 +1917,10 @@ lvgl:
                   widgets:
                     - label:
                         align: CENTER
-                        text: "Back to Bathroom"
-                        text_font: roboto20_font
-                        text_color: 0xFFFFFF
+                        text: "Bathroom"
+                        text_font: roboto16_font
+                        text_color: 0xAAB4C0
+                        clickable: false
 
 
     # ==========================================================
