@@ -1,0 +1,233 @@
+# Full-screen Home Assistant alert/reminder overlay.
+#
+# Home Assistant calls the user-defined show_alert API action. The alert lives
+# on LVGL's top layer so it covers every page and overlay without affecting
+# media playback.
+
+globals:
+  - id: alert_active
+    type: bool
+    initial_value: 'false'
+  - id: current_alert_id
+    type: std::string
+    initial_value: '""'
+  - id: current_alert_title
+    type: std::string
+    initial_value: '""'
+  - id: current_alert_message
+    type: std::string
+    initial_value: '""'
+  - id: current_alert_icon
+    type: std::string
+    initial_value: '""'
+
+api:
+  actions:
+    - action: show_alert
+      description: Show or replace the full-screen alert on the display
+      variables:
+        alert_id:
+          type: string
+          description: Identifier returned when the alert is dismissed; may be empty
+          example: "evening_pills"
+        title:
+          type: string
+          description: Alert heading
+          example: "Medication"
+        message:
+          type: string
+          description: Wrapped alert message
+          example: "Time to take your evening medication."
+        icon:
+          type: string
+          description: Supported MDI icon name; empty or unknown uses mdi:bell
+          example: "mdi:pill"
+      then:
+        - lambda: |-
+            id(current_alert_id) = alert_id;
+            id(current_alert_title) = title;
+            id(current_alert_message) = message;
+            id(current_alert_icon) = icon;
+            id(alert_active) = true;
+            id(last_user_activity_ms) = millis();
+            id(ambient_returned_for_idle_period) = false;
+            id(screen_inactivity_state) = 0;
+        - light.turn_on:
+            id: backlight
+            brightness: !lambda 'return id(normal_screen_brightness);'
+            transition_length: 0s
+        - lvgl.widget.hide: touch_wake_guard
+        - script.execute: refresh_alert_ui
+        - lvgl.widget.show: alert_overlay
+
+text_sensor:
+  - platform: template
+    name: "Last Dismissed Alert ID"
+    id: last_dismissed_alert_id
+    icon: "mdi:identifier"
+    entity_category: diagnostic
+    update_interval: never
+
+event:
+  - platform: template
+    name: "Alert Dismissed"
+    id: alert_dismissed_event
+    event_types:
+      - dismissed
+
+script:
+  - id: refresh_alert_ui
+    mode: restart
+    then:
+      - lvgl.label.update:
+          id: alert_icon_label
+          text: !lambda |-
+            std::string name = id(current_alert_icon);
+            const size_t first = name.find_first_not_of(" \t\r\n");
+            if (first == std::string::npos) name.clear();
+            else name = name.substr(first, name.find_last_not_of(" \t\r\n") - first + 1);
+            for (char &ch : name) {
+              if (ch >= 'A' && ch <= 'Z') ch += 'a' - 'A';
+            }
+            if (name == "mdi:pill") return std::string("\U000F0402");
+            if (name == "mdi:alert") return std::string("\U000F0026");
+            if (name == "mdi:door-open") return std::string("\U000F081C");
+            if (name == "mdi:washing-machine") return std::string("\U000F072A");
+            if (name == "mdi:weather-lightning") return std::string("\U000F0593");
+            if (name == "mdi:timer") return std::string("\U000F13AB");
+            return std::string("\U000F009A");
+      - lvgl.label.update:
+          id: alert_title_label
+          text: !lambda 'return id(current_alert_title);'
+      - lvgl.label.update:
+          id: alert_message_label
+          text: !lambda 'return id(current_alert_message);'
+
+  - id: dismiss_alert
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: 'return id(alert_active);'
+          then:
+            - text_sensor.template.publish:
+                id: last_dismissed_alert_id
+                state: !lambda 'return id(current_alert_id);'
+            - event.trigger:
+                id: alert_dismissed_event
+                event_type: dismissed
+            - lambda: |-
+                id(alert_active) = false;
+                id(last_user_activity_ms) = millis();
+                id(ambient_returned_for_idle_period) = false;
+                id(screen_inactivity_state) = 0;
+                id(current_alert_id).clear();
+                id(current_alert_title).clear();
+                id(current_alert_message).clear();
+                id(current_alert_icon).clear();
+            - lvgl.widget.hide: alert_overlay
+            - lvgl.widget.hide: touch_wake_guard
+            - light.turn_on:
+                id: backlight
+                brightness: !lambda 'return id(normal_screen_brightness);'
+                transition_length: 0s
+            - script.execute: return_display_to_ambient
+
+lvgl:
+  top_layer:
+    widgets:
+      - obj:
+          id: alert_overlay
+          x: 0
+          y: 0
+          width: 480
+          height: 480
+          pad_all: 0
+          radius: 0
+          border_width: 0
+          bg_color: 0x090B0F
+          bg_opa: 100%
+          hidden: true
+          clickable: true
+          event_bubble: false
+          gesture_bubble: false
+          scrollable: false
+          scrollbar_mode: "off"
+          widgets:
+            - obj:
+                x: 188
+                y: 28
+                width: 104
+                height: 104
+                radius: 52
+                pad_all: 0
+                border_width: 1
+                border_color: 0x5A4521
+                bg_color: 0x241D12
+                scrollable: false
+                scrollbar_mode: "off"
+                widgets:
+                  - label:
+                      id: alert_icon_label
+                      align: CENTER
+                      text: "\U000F009A"
+                      text_font: alert_icon_font
+                      text_color: 0xFBBF24
+                      clickable: false
+                      scrollable: false
+                      scrollbar_mode: "off"
+
+            - label:
+                id: alert_title_label
+                x: 24
+                y: 146
+                width: 432
+                height: 50
+                text: "Alert"
+                text_font: roboto36_font
+                text_color: 0xFFFFFF
+                text_align: CENTER
+                long_mode: DOT
+                clickable: false
+                scrollable: false
+                scrollbar_mode: "off"
+
+            - label:
+                id: alert_message_label
+                x: 36
+                y: 210
+                width: 408
+                height: 142
+                text: ""
+                text_font: roboto24_font
+                text_color: 0xC9D1DA
+                text_align: CENTER
+                long_mode: WRAP
+                clickable: false
+                scrollable: false
+                scrollbar_mode: "off"
+
+            - button:
+                id: alert_dismiss_button
+                x: 40
+                y: 382
+                width: 400
+                height: 72
+                radius: 24
+                pad_all: 0
+                bg_color: 0xFBBF24
+                border_width: 0
+                shadow_width: 0
+                scrollable: false
+                scrollbar_mode: "off"
+                on_click:
+                  - script.execute: dismiss_alert
+                widgets:
+                  - label:
+                      align: CENTER
+                      text: "Dismiss"
+                      text_font: roboto24_font
+                      text_color: 0x111318
+                      clickable: false
+                      scrollable: false
+                      scrollbar_mode: "off"

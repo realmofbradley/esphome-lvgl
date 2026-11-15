@@ -201,7 +201,7 @@ script:
       # Playing media suppresses every inactivity action.
       - if:
           condition:
-            lambda: 'return id(media_state_sensor).state != "playing";'
+            lambda: 'return !id(alert_active) && id(media_state_sensor).state != "playing";'
           then:
             # Return to Ambient is independent of backlight dim/off state.
             - if:

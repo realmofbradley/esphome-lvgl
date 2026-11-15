@@ -14,6 +14,7 @@ packages:
   controls: !include device/controls.yaml
   media: !include device/media.yaml
   inactivity: !include device/inactivity.yaml
+  alerts: !include device/alert.yaml
   lvgl: !include device/lvgl.yaml
   backlight: !include addon/backlight.yaml
   time: !include addon/time.yaml

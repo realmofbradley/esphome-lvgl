@@ -154,6 +154,61 @@ the normal screen brightness control; that brightness value is stored locally.
 All of these are runtime controls and do not require editing substitutions or
 rebuilding firmware.
 
+
+## Home Assistant alerts
+
+Home Assistant can show or replace a full-screen alert by calling the ESPHome
+user-defined action below. With the default `name: "bathroom-mini-display"`
+substitution, the exact action name is
+`esphome.bathroom_mini_display_show_alert`:
+
+```yaml
+action: esphome.bathroom_mini_display_show_alert
+data:
+  alert_id: "evening_pills"
+  title: "Medication"
+  message: "Time to take your evening medication."
+  icon: "mdi:pill"
+```
+
+The action has four string fields: `alert_id`, `title`, `message`, and
+`icon`. ESPHome user-defined action fields do not have optional defaults, so
+send an empty string for `alert_id` or `icon` when you do not need one. An
+empty or unsupported icon uses `mdi:bell`. Supported icon names are
+`mdi:pill`, `mdi:alert`, `mdi:door-open`, `mdi:washing-machine`,
+`mdi:weather-lightning`, `mdi:timer`, and `mdi:bell`.
+
+The alert wakes the backlight at the saved normal brightness, covers every
+screen (including Now Playing), and pauses return-to-ambient, dim, and off
+timeouts. Music playback continues unchanged. A newer alert replaces the
+current alert.
+
+Dismissal publishes the active ID to the **Last Dismissed Alert ID** text
+sensor, triggers the **Alert Dismissed** event entity with event type
+`dismissed`, returns to Ambient, and starts a fresh inactivity period. In the
+Home Assistant automation editor, choose the display's **Alert Dismissed**
+entity and the **Event received** trigger. The equivalent YAML is:
+
+```yaml
+triggers:
+  - trigger: event.received
+    target:
+      entity_id: event.REPLACE_WITH_YOUR_ALERT_DISMISSED_ENTITY
+    options:
+      event_type:
+        - dismissed
+actions:
+  - action: logbook.log
+    data:
+      name: "Display alert acknowledged"
+      message: >-
+        {{ states('sensor.REPLACE_WITH_YOUR_LAST_DISMISSED_ALERT_ID_ENTITY') }}
+```
+
+Select the actual event and text-sensor entity IDs created for the display;
+the text sensor holds the `alert_id` that was active when the event fired.
+
+
 ## Known-good display stability configuration
 
 Keep the following settings together; they are the tested configuration for
