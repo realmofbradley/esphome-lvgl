@@ -6,6 +6,9 @@ light:
     output: backlight_output
     restore_mode: ALWAYS_ON
     default_transition_length: 1s
+    # Display backlights need linear PWM. The light default gamma curve turns
+    # a requested 20% into roughly 1% output, which appears fully off.
+    gamma_correct: 1.0
     internal: true
 
 # Screensaver Presence Trigger
