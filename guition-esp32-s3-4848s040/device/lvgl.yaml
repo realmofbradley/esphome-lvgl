@@ -157,6 +157,36 @@ lvgl:
                   id: controls_page
                   animation: MOVE_LEFT
 
+        # Settings sits above the full-page ambient navigation target.
+        - button:
+            id: quick_settings_button
+            x: 412
+            y: 16
+            width: 48
+            height: 48
+            radius: 24
+            pad_all: 0
+            bg_color: 0x111318
+            bg_opa: 78%
+            border_width: 0
+            shadow_width: 0
+            scrollable: false
+            scrollbar_mode: "off"
+            event_bubble: false
+            gesture_bubble: false
+            on_click:
+              - script.execute: sync_quick_settings_ui
+              - lvgl.page.show:
+                  id: quick_settings_page
+                  animation: MOVE_LEFT
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\U000F0493"
+                  text_font: icon_font
+                  text_color: 0xFFFFFF
+                  clickable: false
+
         # Full-screen media layers stay above ambient navigation.
         - obj:
             pad_all: 0
@@ -2158,3 +2188,264 @@ lvgl:
             radius: 4
             bg_color: 0xFFFFFF
             border_width: 0
+
+
+
+    # ==========================================================
+    # PAGE 4 — QUICK SETTINGS
+    # ==========================================================
+    - id: quick_settings_page
+      bg_color: 0x101318
+      pad_all: 0
+      scrollable: false
+      scrollbar_mode: "off"
+
+      on_load:
+        - script.execute: sync_quick_settings_ui
+
+      on_swipe_right:
+        - lvgl.page.show:
+            id: ambient_page
+            animation: MOVE_RIGHT
+
+      widgets:
+        - label:
+            x: 24
+            y: 18
+            text: "Quick Settings"
+            text_font: roboto36_font
+            text_color: 0xFFFFFF
+
+        - button:
+            id: quick_settings_close_button
+            x: 412
+            y: 16
+            width: 48
+            height: 48
+            radius: 24
+            pad_all: 0
+            bg_color: 0x252A31
+            border_width: 0
+            shadow_width: 0
+            scrollable: false
+            scrollbar_mode: "off"
+            on_click:
+              - lvgl.page.show:
+                  id: ambient_page
+                  animation: MOVE_RIGHT
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "\U000F0156"
+                  text_font: icon_font
+                  text_color: 0xFFFFFF
+                  clickable: false
+
+        - obj:
+            id: brightness_settings_card
+            x: 20
+            y: 76
+            width: 440
+            height: 96
+            radius: 22
+            pad_all: 0
+            bg_color: 0x1D232B
+            border_width: 1
+            border_color: 0x323B46
+            scrollable: false
+            scrollbar_mode: "off"
+            widgets:
+              - label:
+                  x: 18
+                  y: 14
+                  text: "Brightness"
+                  text_font: roboto20_font
+                  text_color: 0xFFFFFF
+              - button:
+                  id: brightness_down_button
+                  x: 238
+                  y: 20
+                  width: 56
+                  height: 56
+                  radius: 18
+                  pad_all: 0
+                  bg_color: 0x303842
+                  border_width: 0
+                  shadow_width: 0
+                  scrollable: false
+                  scrollbar_mode: "off"
+                  on_click:
+                    - script.execute:
+                        id: adjust_normal_screen_brightness
+                        direction: -1
+                  widgets:
+                    - label:
+                        align: CENTER
+                        text: "-"
+                        text_font: roboto28_font
+                        text_color: 0xFFFFFF
+                        clickable: false
+              - label:
+                  id: brightness_value_label
+                  x: 298
+                  y: 34
+                  width: 76
+                  text: "100%"
+                  text_align: CENTER
+                  text_font: roboto20_font
+                  text_color: 0x67E8F9
+              - button:
+                  id: brightness_up_button
+                  x: 376
+                  y: 20
+                  width: 56
+                  height: 56
+                  radius: 18
+                  pad_all: 0
+                  bg_color: 0x303842
+                  border_width: 0
+                  shadow_width: 0
+                  scrollable: false
+                  scrollbar_mode: "off"
+                  on_click:
+                    - script.execute:
+                        id: adjust_normal_screen_brightness
+                        direction: 1
+                  widgets:
+                    - label:
+                        align: CENTER
+                        text: "+"
+                        text_font: roboto28_font
+                        text_color: 0xFFFFFF
+                        clickable: false
+
+        - button:
+            id: return_to_ambient_settings_button
+            x: 20
+            y: 184
+            width: 440
+            height: 66
+            radius: 20
+            pad_all: 0
+            bg_color: 0x1D232B
+            border_width: 1
+            border_color: 0x323B46
+            shadow_width: 0
+            scrollable: false
+            scrollbar_mode: "off"
+            on_click:
+              - select.next:
+                  id: return_to_ambient_timeout
+                  cycle: true
+            widgets:
+              - label:
+                  x: 18
+                  align: LEFT_MID
+                  text: "Return to Ambient"
+                  text_font: roboto18_font
+                  text_color: 0xFFFFFF
+                  clickable: false
+              - label:
+                  id: return_to_ambient_value_label
+                  x: -18
+                  align: RIGHT_MID
+                  text: "30 sec"
+                  text_font: roboto18_font
+                  text_color: 0x67E8F9
+                  clickable: false
+
+        - button:
+            id: dim_screen_settings_button
+            x: 20
+            y: 260
+            width: 440
+            height: 66
+            radius: 20
+            pad_all: 0
+            bg_color: 0x1D232B
+            border_width: 1
+            border_color: 0x323B46
+            shadow_width: 0
+            scrollable: false
+            scrollbar_mode: "off"
+            on_click:
+              - select.next:
+                  id: dim_screen_timeout
+                  cycle: true
+            widgets:
+              - label:
+                  x: 18
+                  align: LEFT_MID
+                  text: "Dim Screen"
+                  text_font: roboto18_font
+                  text_color: 0xFFFFFF
+                  clickable: false
+              - label:
+                  id: dim_screen_value_label
+                  x: -18
+                  align: RIGHT_MID
+                  text: "5 min"
+                  text_font: roboto18_font
+                  text_color: 0x67E8F9
+                  clickable: false
+
+        - button:
+            id: screen_off_settings_button
+            x: 20
+            y: 336
+            width: 440
+            height: 66
+            radius: 20
+            pad_all: 0
+            bg_color: 0x1D232B
+            border_width: 1
+            border_color: 0x323B46
+            shadow_width: 0
+            scrollable: false
+            scrollbar_mode: "off"
+            on_click:
+              - select.next:
+                  id: screen_off_timeout
+                  cycle: true
+            widgets:
+              - label:
+                  x: 18
+                  align: LEFT_MID
+                  text: "Screen Off"
+                  text_font: roboto18_font
+                  text_color: 0xFFFFFF
+                  clickable: false
+              - label:
+                  id: screen_off_value_label
+                  x: -18
+                  align: RIGHT_MID
+                  text: "30 min"
+                  text_font: roboto18_font
+                  text_color: 0x67E8F9
+                  clickable: false
+
+        - button:
+            id: quick_settings_back_button
+            x: 20
+            y: 414
+            width: 440
+            height: 50
+            radius: 18
+            pad_all: 0
+            bg_color: 0x252A31
+            border_width: 1
+            border_color: 0x3A444F
+            shadow_width: 0
+            scrollable: false
+            scrollbar_mode: "off"
+            on_click:
+              - lvgl.page.show:
+                  id: ambient_page
+                  animation: MOVE_RIGHT
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "Back to Ambient"
+                  text_font: roboto18_font
+                  text_color: 0xFFFFFF
+                  clickable: false
